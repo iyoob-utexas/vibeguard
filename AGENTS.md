@@ -137,6 +137,8 @@ Run the most relevant available checks, including as applicable:
 
 Do not claim a check passed if it was not run. Use `NOT_VERIFIED` when execution is unavailable, and state exactly what remains to be verified.
 
+For `C2` and above, SHOULD add an independent review: a fresh reviewer (a second agent or a person) that sees only the request and the diff, not the conversation that produced it, and returns `READY`, `NEEDS FIXES`, or `BLOCKED`. Self-review does not count as independent.
+
 ### 4.7 Report completion
 
 Every completed task MUST report:
@@ -151,6 +153,19 @@ Every completed task MUST report:
 - Evidence locations.
 
 Document the completion report as a comment, PR description, or commit message where appropriate.
+
+### 4.8 What good looks like
+
+Avoiding failures is half the job. A good change also shows these, and reviewers SHOULD call them out when present:
+
+- The request is restated in one line, and the change does exactly that: nothing missing, nothing extra.
+- The simplest design that works: fewer lines, files, and moving parts; one shared helper rather than near-copies.
+- Names and comments that let a newcomer follow the code without the author present.
+- A test that proves the behavior, including at least one failure case, runnable with one documented command.
+- Failures that are loud and specific; nothing swallowed silently.
+- Configuration and secrets outside the code; safe defaults.
+- A completion report that separates what was verified from what was assumed.
+- The repo left easier to work in: run and test commands documented, lessons recorded where the next session will find them.
 
 ## 5. Non-negotiable engineering rules
 
@@ -455,6 +470,21 @@ A change is done only when:
 - The completion report distinguishes verified facts from assumptions and unverified work.
 
 A change may compile and still be unfinished. The compiler checks syntax; the enterprise checks consequences.
+
+### 10.1 Prototype to production gate
+
+Prototypes may take shortcuts. Each shortcut MUST be recorded when it is taken (in the repo's notes or a tracked TODO list), so it can be cleared later. Before prototype code is promoted to shared or production use (`C2` and above), every recorded shortcut MUST be removed or explicitly accepted, and the following MUST be checked:
+
+- No hard-coded paths, hosts, accounts, or credentials; configuration comes from the environment or config files.
+- No mocked, stubbed, or bypassed integrations, auth, or validation left in a production path.
+- No debug output, verbose logging of personal or client data, or test data in a production path.
+- No broad exception handlers that hide failures; errors surface with context.
+- No unresolved `TODO`, `FIXME`, or `HACK` in changed code without an owner and a ticket.
+- Dependencies pinned, and run and test commands documented.
+- Tests cover the main path and at least one failure path, and pass.
+- A secret scan and a static scan of the changed code are clean or reviewed.
+
+See also section 8 on placeholder security checks and fail-open behavior.
 
 ## 11. Vibeguard project assessment
 
