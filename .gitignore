@@ -22,3 +22,6 @@ build/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local agent memory, never pushed
+/MEMORY.md
